@@ -2,6 +2,7 @@
 import * as V from './vec2.js';
 import { createRng } from './rng.js';
 import { castAbility } from './abilities.js';
+import { defaultMods } from './perks.js';
 import {
   ARENA_HALF, FIGHTER_R, MAX_HP, MOVE_SPEED, BULLET_SPEED, BULLET_DMG, BULLET_LIFE,
   FIRE_CD, DASH_SPEED, SLOW_FACTOR, PILLARS, SPAWNS,
@@ -9,14 +10,16 @@ import {
 
 export const emptyInput = () => ({ move: V.v(), aim: V.v(), fire: false, ability: false });
 
-export function createFighter(agent, spawn, aim) {
+export function createFighter(agent, spawn, aim, mods = defaultMods()) {
   return {
     agent,
+    mods, // perks bought in the buy phase
     pos: { ...spawn },
     vel: V.v(),
     aim,
-    hp: MAX_HP,
-    abilityCd: 2, // short opening lock so abilities are not instant
+    maxHp: MAX_HP + mods.hp,
+    hp: MAX_HP + mods.hp,
+    abilityCd: mods.startReady ? 0 : 2, // short opening lock so abilities are not instant
     fireCd: 0,
     blind: 0,
     dashT: 0,
@@ -24,11 +27,11 @@ export function createFighter(agent, spawn, aim) {
   };
 }
 
-export function createWorld(agents, seed = 1) {
+export function createWorld(agents, seed = 1, mods = [defaultMods(), defaultMods()]) {
   return {
     fighters: [
-      createFighter(agents[0], SPAWNS[0], V.v(1, 0)),
-      createFighter(agents[1], SPAWNS[1], V.v(-1, 0)),
+      createFighter(agents[0], SPAWNS[0], V.v(1, 0), mods[0]),
+      createFighter(agents[1], SPAWNS[1], V.v(-1, 0), mods[1]),
     ],
     bullets: [],
     zones: [],
@@ -65,7 +68,8 @@ export function stepWorld(w, dt, inputs) {
 
     // movement (slower inside an enemy zone)
     const slowed = w.zones.some((z) => z.owner !== i && V.dist(z.pos, f.pos) < z.r);
-    const speed = slowed ? MOVE_SPEED * SLOW_FACTOR : MOVE_SPEED;
+    const base = MOVE_SPEED * f.mods.speed;
+    const speed = slowed ? base * SLOW_FACTOR : base;
     let vel;
     if (f.dashT > 0) {
       f.dashT -= dt;
@@ -86,7 +90,7 @@ export function stepWorld(w, dt, inputs) {
 
     // shooting (a flashed fighter sprays wildly)
     if (inp.fire && f.fireCd <= 0) {
-      f.fireCd = FIRE_CD;
+      f.fireCd = FIRE_CD * f.mods.fireCd;
       let dir = f.aim;
       if (f.blind > 0) dir = V.fromAngle(V.angle(dir) + w.rng.range(-0.45, 0.45));
       const origin = V.add(f.pos, V.mul(dir, FIGHTER_R + 0.2));
@@ -131,7 +135,7 @@ function stepBullets(w, dt, events) {
       const f = w.fighters[t];
       if (t === b.owner || f.hp <= 0) continue;
       if (V.dist(b.pos, f.pos) < FIGHTER_R + 0.15) {
-        f.hp = Math.max(0, f.hp - BULLET_DMG);
+        f.hp = Math.max(0, f.hp - BULLET_DMG * w.fighters[b.owner].mods.dmg);
         events.push({ type: 'hit', target: t, by: b.owner, pos: { ...b.pos } });
         if (f.hp <= 0) events.push({ type: 'down', who: t, pos: { ...f.pos } });
         hit = true;
