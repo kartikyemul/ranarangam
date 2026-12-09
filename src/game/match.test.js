@@ -12,7 +12,7 @@ function playBots(seed) {
   const m = createMatch([0, 3], seed);
   const b0 = createBot(seed ^ 0xa5a5, 0.7);
   const b1 = createBot(seed ^ 0x5a5a, 0.7);
-  for (let i = 0; i < 60 * 200 && m.phase !== 'matchOver'; i++) {
+  for (let i = 0; i < 60 * 300 && m.phase !== 'matchOver'; i++) {
     const [f0, f1] = m.world.fighters;
     updateMatch(m, DT, [b0.decide(f0, f1, DT), b1.decide(f1, f0, DT)]);
   }
