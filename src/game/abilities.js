@@ -42,6 +42,6 @@ export function castAbility(world, i, moveDir, target, events) {
     }
   }
 
-  me.abilityCd = ABILITIES[key].cooldown;
+  me.abilityCd = ABILITIES[key].cooldown * me.mods.abilityCd;
   events.push({ type: 'ability', by: i, ability: key, pos: { ...me.pos } });
 }
