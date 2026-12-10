@@ -9,10 +9,20 @@ import { createCamera, updateCamera, orbitCamera, prepareCamera, groundPoint } f
 import { drawBackground, drawWorld } from '../render/world.js';
 import { createFx } from '../render/fx.js';
 import { drawHud, drawCrosshair } from '../render/hud.js';
+import { play, playEvent } from '../audio/sfx.js';
+
+// Beeps for the countdown, round start, round result and match result.
+function playPhaseSounds(m, prevPhase, prevTick) {
+  if (m.phase === 'countdown' && (prevPhase !== 'countdown' || Math.ceil(m.phaseT) !== prevTick)) play('tick');
+  if (m.phase === prevPhase) return;
+  if (m.phase === 'live') play('go');
+  if (m.phase === 'roundOver') play(m.roundWinner === 0 ? 'roundWin' : m.roundWinner === 1 ? 'roundLose' : 'tick');
+  if (m.phase === 'matchOver') play(m.matchWinner === 0 ? 'victory' : 'defeat');
+}
 
 // mode "demo" = slow orbiting arena behind the menus
 // mode "play" = real match vs the bot (3 rounds, auto-start)
-export default function GameCanvas({ mode, agent = 0, onEnd }) {
+export default function GameCanvas({ mode, agent = 0, onEnd, matchRef }) {
   const canvasRef = useRef(null);
   const input = useInput(canvasRef);
   const agentRef = useRef(agent);
@@ -31,6 +41,9 @@ export default function GameCanvas({ mode, agent = 0, onEnd }) {
     const bot = createBot(seed ^ 0xc0ffee, 0.65);
     const cam = createCamera();
     const fx = createFx();
+    if (matchRef) matchRef.current = match; // the buy screen reads the live match from here
+    let prevPhase = '';
+    let prevTick = -1;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -69,7 +82,13 @@ export default function GameCanvas({ mode, agent = 0, onEnd }) {
           ability: k.has('Space') || s.right,
         };
         const theirs = match.phase === 'live' ? bot.decide(foe, me, dt) : emptyInput();
-        for (const e of updateMatch(match, dt, [mine, theirs])) fx.onEvent(e, cam);
+        for (const e of updateMatch(match, dt, [mine, theirs])) {
+          fx.onEvent(e, cam);
+          playEvent(e);
+        }
+        playPhaseSounds(match, prevPhase, prevTick);
+        prevPhase = match.phase;
+        prevTick = Math.ceil(match.phaseT);
         updateCamera(cam, dt);
       } else {
         match.world.fighters[0].agent = agentRef.current; // menu preview follows your pick
@@ -83,7 +102,7 @@ export default function GameCanvas({ mode, agent = 0, onEnd }) {
       fx.draw(ctx, cam);
       if (play) {
         drawHud(ctx, w, h, match, t);
-        drawCrosshair(ctx, s.mx, s.my);
+        if (match.phase !== 'buy') drawCrosshair(ctx, s.mx, s.my);
         if (match.phase === 'matchOver' && !ended) {
           ended = true;
           endRef.current?.({ winner: match.matchWinner, scores: [...match.scores] });
@@ -96,6 +115,7 @@ export default function GameCanvas({ mode, agent = 0, onEnd }) {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
+      if (matchRef) matchRef.current = null;
     };
   }, [mode, input]);
 
