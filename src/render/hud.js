@@ -1,7 +1,8 @@
 // In-game overlay drawn on the canvas: scores, timer, hp, ability card, banners, crosshair.
 import { C, rgba } from './theme.js';
 import { AGENTS, abilityOf } from '../game/agents.js';
-import { MAX_HP, ROUNDS, WINS_NEEDED, ROUND_TIME, FLASH_TIME } from '../game/constants.js';
+import { perkById } from '../game/perks.js';
+import { ROUNDS, WINS_NEEDED, ROUND_TIME, FLASH_TIME } from '../game/constants.js';
 
 const FONT = '"Trebuchet MS","Segoe UI",system-ui,sans-serif';
 
@@ -60,11 +61,16 @@ export function drawHud(ctx, w, h, m, t) {
 
   const bw = Math.min(w * 0.3, 380);
   txt(ctx, `YOU - ${AGENTS[me.agent].name}`, 36, 30, 22, rgba(C.you), 'left');
-  bar(ctx, 36, 40, bw, 20, me.hp / MAX_HP, rgba(C.you));
+  bar(ctx, 36, 40, bw, 20, me.hp / me.maxHp, rgba(C.you));
   txt(ctx, String(Math.ceil(me.hp)), 36, 84, 20, rgba(C.text), 'left', 600);
   txt(ctx, `BOT - ${AGENTS[foe.agent].name}`, w - 36, 30, 22, rgba(C.foe), 'right');
-  bar(ctx, w - 36 - bw, 40, bw, 20, foe.hp / MAX_HP, rgba(C.foe), true);
+  bar(ctx, w - 36 - bw, 40, bw, 20, foe.hp / foe.maxHp, rgba(C.foe), true);
   txt(ctx, String(Math.ceil(foe.hp)), w - 36, 84, 20, rgba(C.text), 'right', 600);
+
+  // perks bought so far
+  const perkText = (ids) => ids.map((id) => perkById(id).name.toUpperCase()).join('  ·  ');
+  txt(ctx, perkText(m.owned[0]), 36, 112, 13, rgba(C.dim), 'left', 600);
+  txt(ctx, perkText(m.owned[1]), w - 36, 112, 13, rgba(C.dim), 'right', 600);
 
   // ability card
   const ab = abilityOf(me.agent);

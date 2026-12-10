@@ -3,7 +3,7 @@ import { C, rgba, team } from './theme.js';
 import { project, depth } from './camera.js';
 import { ring, line3, box, sphere, disc } from './draw3d.js';
 import { AGENTS } from '../game/agents.js';
-import { ARENA_HALF as H, PILLARS, SPAWNS, MAX_HP } from '../game/constants.js';
+import { ARENA_HALF as H, PILLARS, SPAWNS } from '../game/constants.js';
 
 const TAU = Math.PI * 2;
 
@@ -89,7 +89,7 @@ function fighterItem(ctx, cam, w, i, t) {
       sphere(ctx, cam, g1[0], g1[1], g1[2], 0.1, col);
 
       // hp bar floating above the head
-      const frac = Math.max(0, f.hp / MAX_HP);
+      const frac = Math.max(0, f.hp / f.maxHp);
       line3(ctx, cam, [f.pos.x - 0.55, 2.1, f.pos.y], [f.pos.x + 0.55, 2.1, f.pos.y], rgba(C.dim, 0.4), 5);
       if (frac > 0) line3(ctx, cam, [f.pos.x - 0.55, 2.1, f.pos.y], [f.pos.x - 0.55 + 1.1 * frac, 2.1, f.pos.y], rgba(col), 5);
 
