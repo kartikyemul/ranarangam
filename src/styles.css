@@ -83,3 +83,29 @@ kbd {
 .verdict.lose { color: var(--foe); }
 .verdict.draw { color: var(--gold); }
 .score { margin: 0; font-size: 44px; }
+
+/* buy phase */
+.buy h2 { margin: 0; font-size: clamp(26px, 4.5vw, 46px); letter-spacing: 0.1em; color: var(--gold); }
+.wallet { font-size: 22px; letter-spacing: 0.1em; color: var(--dim); }
+.wallet b { color: var(--gold); font-size: 34px; margin-left: 8px; }
+.perks { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 980px; }
+.perk {
+  width: 176px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: rgba(12, 12, 36, 0.85); border: 2px solid var(--you); border-radius: 8px; position: relative;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.perk:hover { transform: translateY(-3px); box-shadow: 0 0 22px rgba(34, 227, 255, 0.4); }
+.perk .num { position: absolute; top: 6px; left: 10px; color: var(--dim); font-size: 13px; }
+.perk strong { color: var(--you); letter-spacing: 0.05em; }
+.perk .desc { color: var(--dim); font-size: 13px; min-height: 34px; line-height: 1.3; }
+.perk .cost { color: var(--gold); font-weight: 700; font-size: 18px; }
+.perk.poor { border-color: #444468; opacity: 0.55; }
+.perk.poor strong, .perk.poor .cost { color: var(--dim); }
+.perk.owned { border-color: var(--gold); background: rgba(255, 209, 102, 0.1); }
+.perk.owned strong { color: var(--gold); }
+
+.mute {
+  position: fixed; top: 12px; right: 14px; z-index: 5; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--dim); background: rgba(8, 8, 26, 0.7); font-size: 18px; line-height: 1;
+}
+.mute:hover { border-color: var(--gold); }
