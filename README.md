@@ -1,7 +1,7 @@
 # RANARANGAM
 
 A tiny neon 3D arena duel that runs in the browser. Pick an agent, beat the bot,
-win 2 of 3 rounds. React + plain JavaScript, no backend, no 3D library
+win 2 of 3 rounds, and spend credits on perks in the buy phase between rounds. React + plain JavaScript, no backend, no 3D library
 (the 3D is a small perspective camera on a 2D canvas, so the bundle stays tiny).
 
 ## Run it
@@ -30,6 +30,15 @@ Vercel auto-detects Vite (build `npm run build`, output `dist`). No env vars nee
 | Left click | fire |
 | Space / Right click | ability |
 | Enter / Esc | confirm / back |
+| 1-5 | buy a perk (buy phase) |
+| M | sound on/off |
+
+## Buy phase
+After rounds 1 and 2 you earn credits (300, +100 if you won). Spend them on perks that last the rest of the match:
+Heavy Rounds (+25% damage), Plated Vest (+30 HP), Quick Boots (+15% speed), Rapid Trigger (fire 25% faster), Ability Core (shorter cooldown, starts ready). The bot shops too.
+
+## Sound
+All sounds are synthesized in the browser (Web Audio), so there are no audio files. Press M or use the speaker button to mute.
 
 ## Agents
 | Agent | Ability |
@@ -43,7 +52,8 @@ Vercel auto-detects Vite (build `npm run build`, output `dist`). No env vars nee
 ```
 src/game/        pure rules (sim, abilities, bot, match flow) + tests, no React
 src/render/      camera, 3D drawing helpers, world, fx, HUD
+src/audio/       sfx.js (synth sounds)
 src/hooks/       useInput (keyboard + mouse)
-src/components/  GameCanvas, TitleScreen, AgentSelect, ResultOverlay
+src/components/  GameCanvas, TitleScreen, AgentSelect, BuyPhase, ResultOverlay
 ```
 Tuning numbers (speed, damage, cooldowns) are all in `src/game/constants.js`.
