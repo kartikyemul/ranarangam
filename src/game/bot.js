@@ -2,7 +2,7 @@
 import * as V from './vec2.js';
 import { createRng } from './rng.js';
 import { AGENTS } from './agents.js';
-import { FLASH_RANGE } from './constants.js';
+import { FLASH_RANGE, BULLET_SPEED } from './constants.js';
 
 export function createBot(seed = 7, skill = 0.65) {
   const rng = createRng(seed);
@@ -32,10 +32,11 @@ export function createBot(seed = 7, skill = 0.65) {
       const radial = d > 9 ? 1 : d < 5 ? -1 : 0;
       const move = V.clampLen(V.add(V.mul(dir, radial), V.mul(perp, strafe * 0.9)), 1);
 
-      // worse aim when skill is low or when flashed
+      // better bots lead their shots (aim where you are going); worse aim when skill is low or flashed
       const err = (1 - skill) * 1.6 + (me.blind > 0 ? 3 : 0);
+      const leadTime = (d / BULLET_SPEED) * (0.3 + 0.7 * skill);
       const aim = V.add(
-        V.add(foe.pos, V.mul(foe.vel, 0.12)),
+        V.add(foe.pos, V.mul(foe.vel, leadTime)),
         V.v(rng.range(-err, err), rng.range(-err, err)),
       );
 
