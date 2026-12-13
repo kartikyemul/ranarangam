@@ -86,14 +86,14 @@ function enterBuy(m) {
   m.phase = 'buy';
   m.phaseT = BUY_TIME;
   m.ready = false;
-  botShop(m);
+  autoShop(m, 1); // the bot shops right away
 }
 
-// The bot grabs whatever it can afford, in a random order.
-function botShop(m) {
-  const rng = createRng((m.seed ^ Math.imul(m.round, 2654435761)) >>> 0);
+// Grabs whatever the side can afford, in a random order. The bot uses it; tests use it for side 0 too.
+export function autoShop(m, side) {
+  const rng = createRng((m.seed ^ Math.imul(m.round * 2 + side, 2654435761)) >>> 0);
   const order = [...PERKS].sort(() => rng.f() - 0.5);
-  for (const p of order) buyPerk(m, 1, p.id);
+  for (const p of order) buyPerk(m, side, p.id);
 }
 
 function nextRound(m) {
