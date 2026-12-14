@@ -20,6 +20,9 @@ function basis(pos, target) {
   return { f, r, u };
 }
 
+// Half-height of the view. On narrow (portrait) screens we zoom out so the arena still fits.
+const viewTan = (fovy, w, h) => Math.tan(fovy / 2) * Math.max(1, 1.6 / (w / h));
+
 export function createCamera() {
   return {
     base: [0, 22, 15],
@@ -53,7 +56,7 @@ export function prepareCamera(cam, w, h) {
   Object.assign(cam, basis(cam.eye, cam.target));
   cam.w = w;
   cam.h = h;
-  cam.th = Math.tan(cam.fovy / 2);
+  cam.th = viewTan(cam.fovy, w, h);
 }
 
 // World point -> screen. Returns null if it is behind the camera.
@@ -73,7 +76,7 @@ export function depth(cam, x, y, z) {
 // Mouse pixel -> point on the ground (y = 0). Ignores shake so aiming stays steady.
 export function groundPoint(cam, mx, my, w, h) {
   const { f, r, u } = basis(cam.base, cam.target);
-  const th = Math.tan(cam.fovy / 2);
+  const th = viewTan(cam.fovy, w, h);
   const nx = (mx / w) * 2 - 1;
   const ny = 1 - (my / h) * 2;
   const dir = [0, 1, 2].map((i) => f[i] + r[i] * nx * th * (w / h) + u[i] * ny * th);

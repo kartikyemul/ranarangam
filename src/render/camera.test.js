@@ -23,3 +23,14 @@ test('moving up-screen means moving away (negative z)', () => {
   prepareCamera(cam, 1280, 720);
   assert.ok(project(cam, 0, 0, -5).y < project(cam, 0, 0, 5).y);
 });
+
+test('portrait screens still round-trip and fit the arena width', () => {
+  const cam = createCamera();
+  prepareCamera(cam, 400, 800);
+  const p = project(cam, 5, 0, 3);
+  const g = groundPoint(cam, p.x, p.y, 400, 800);
+  assert.ok(Math.abs(g.x - 5) < 1e-3 && Math.abs(g.z - 3) < 1e-3);
+  const left = project(cam, -14, 0, 0);
+  const right = project(cam, 14, 0, 0);
+  assert.ok(left.x > 0 && right.x < 400);
+});
