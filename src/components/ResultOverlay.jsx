@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export default function ResultOverlay({ result, onRematch, onChange }) {
+export default function ResultOverlay({ result, onRematch, onChange, stats }) {
   useEffect(() => {
     const onKey = (e) => {
       if (e.repeat) return;
@@ -18,6 +18,7 @@ export default function ResultOverlay({ result, onRematch, onChange }) {
     <div className="overlay result">
       <h2 className={`verdict ${cls}`}>{label}</h2>
       <p className="score">{scores[0]} - {scores[1]}</p>
+      {stats && <p className="record">{stats.wins}W · {stats.losses}L · win streak {stats.streak} (best {stats.bestStreak})</p>}
       <div className="row">
         <button className="btn big" onClick={onRematch}>REMATCH <span className="hint-key">Enter</span></button>
         <button className="btn ghost" onClick={onChange}>Change agent</button>

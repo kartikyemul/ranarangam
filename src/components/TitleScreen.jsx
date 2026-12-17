@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
-export default function TitleScreen({ onPlay }) {
+export default function TitleScreen({ onPlay, stats }) {
+  const touch = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
   useEffect(() => {
     const onKey = (e) => {
       if (e.repeat) return;
@@ -20,6 +21,12 @@ export default function TitleScreen({ onPlay }) {
       <button className="btn big" onClick={onPlay}>
         PLAY <span className="hint-key">Enter</span>
       </button>
+      {stats && stats.played > 0 && (
+        <p className="record">
+          {stats.wins}W · {stats.losses}L{stats.draws > 0 ? ` · ${stats.draws}D` : ''} · best streak {stats.bestStreak}
+        </p>
+      )}
+      {touch && <p className="foot">Touch: left thumb moves · right thumb aims + fires · SKILL button = ability</p>}
       <ul className="controls">
         <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</li>
         <li><kbd>Mouse</kbd> aim</li>
