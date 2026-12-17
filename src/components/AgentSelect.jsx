@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { AGENTS, ABILITIES } from '../game/agents.js';
+import { DIFFICULTIES } from '../game/difficulty.js';
 
-export default function AgentSelect({ selected, onSelect, onFight, onBack }) {
+export default function AgentSelect({ selected, onSelect, onFight, onBack, difficulty = 'normal', onDifficulty = () => {} }) {
   useEffect(() => {
     const onKey = (e) => {
       if (e.repeat) return;
@@ -40,6 +41,14 @@ export default function AgentSelect({ selected, onSelect, onFight, onBack }) {
             </button>
           );
         })}
+      </div>
+      <div className="diff">
+        {DIFFICULTIES.map((d) => (
+          <button key={d.id} className={`chip ${d.id === difficulty ? 'on' : ''}`} onClick={() => onDifficulty(d.id)} title={d.blurb}>
+            {d.name}
+          </button>
+        ))}
+        <span className="blurb">{DIFFICULTIES.find((d) => d.id === difficulty)?.blurb}</span>
       </div>
       <div className="row">
         <button className="btn ghost" onClick={onBack}>Back</button>

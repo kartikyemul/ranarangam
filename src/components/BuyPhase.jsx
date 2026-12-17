@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PERKS, perkById } from '../game/perks.js';
 import { buyPerk, readyUp } from '../game/match.js';
 import { play } from '../audio/sfx.js';
@@ -9,8 +9,10 @@ const take = (m) =>
     ? { left: Math.ceil(m.phaseT), credits: m.credits[0], mine: [...m.owned[0]], theirs: [...m.owned[1]], round: m.round, ready: m.ready }
     : null;
 
-export default function BuyPhase({ matchRef }) {
+export default function BuyPhase({ matchRef, disabled = false }) {
   const [snap, setSnap] = useState(null);
+  const disabledRef = useRef(disabled); // keys do nothing while the game is paused
+  disabledRef.current = disabled;
 
   const refresh = useCallback(() => {
     const next = take(matchRef.current);
@@ -36,7 +38,7 @@ export default function BuyPhase({ matchRef }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
-      if (e.repeat) return;
+      if (e.repeat || disabledRef.current) return;
       const m = /^Digit([1-9])$/.exec(e.code);
       if (m) {
         const perk = PERKS[Number(m[1]) - 1];
