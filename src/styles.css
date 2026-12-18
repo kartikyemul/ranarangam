@@ -109,3 +109,47 @@ kbd {
   border: 1px solid var(--dim); background: rgba(8, 8, 26, 0.7); font-size: 18px; line-height: 1;
 }
 .mute:hover { border-color: var(--gold); }
+
+/* difficulty + stats */
+.diff { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+.chip { padding: 6px 18px; border-radius: 999px; border: 2px solid var(--dim); background: transparent; letter-spacing: 0.08em; font-weight: 700; }
+.chip:hover { border-color: var(--gold); }
+.chip.on { border-color: var(--gold); background: rgba(255, 209, 102, 0.18); color: var(--gold); }
+.blurb { color: var(--dim); font-size: 14px; flex-basis: 100%; }
+.record { margin: 0; color: var(--gold); letter-spacing: 0.08em; font-size: 16px; }
+
+/* pause */
+.pause h2 { margin: 0; font-size: clamp(36px, 7vw, 70px); letter-spacing: 0.12em; }
+.pause .col { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.pause { z-index: 4; background: rgba(2, 2, 10, 0.78); }
+
+/* small corner buttons (bottom-left so they never cover the HUD) */
+.mute, .pausebtn {
+  position: fixed; bottom: 14px; z-index: 5; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--dim); background: rgba(8, 8, 26, 0.7); font-size: 18px; line-height: 1;
+}
+.mute { left: 14px; top: auto; right: auto; }
+.pausebtn { left: 62px; }
+.pausebtn:hover { border-color: var(--gold); }
+
+/* touch controls */
+.app { touch-action: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.touch-zone { position: absolute; top: 100px; bottom: 0; width: 50%; z-index: 1; touch-action: none; }
+.touch-zone.left { left: 0; }
+.touch-zone.right { right: 0; }
+.stick-base, .stick-knob { position: fixed; border-radius: 50%; pointer-events: none; z-index: 3; transform: translate(-50%, -50%); }
+.stick-base { width: 112px; height: 112px; border: 2px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.05); }
+.stick-knob { width: 48px; height: 48px; border: 2px solid var(--you); background: rgba(34, 227, 255, 0.45); }
+.stick-knob.aim { border-color: var(--foe); background: rgba(255, 61, 128, 0.45); }
+.ability-btn {
+  position: absolute; right: 22px; bottom: 120px; width: 84px; height: 84px; border-radius: 50%; z-index: 3;
+  border: 3px solid var(--gold); background: rgba(255, 209, 102, 0.15); font-weight: 700; letter-spacing: 0.06em; touch-action: none;
+}
+.ability-btn:active { background: rgba(255, 209, 102, 0.4); }
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  .rotate-hint {
+    display: block; position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 6;
+    background: rgba(0, 0, 0, 0.75); padding: 6px 12px; border-radius: 6px; font-size: 13px; color: var(--gold); white-space: nowrap;
+  }
+}
